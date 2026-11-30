@@ -1,0 +1,34 @@
+import { defineStore } from 'pinia'
+import { getUnitCommittees } from '@/DL/units'
+import { useNotificationStore } from '@/stores/notificationStore'
+import { groupByUnit } from '@/utils/tree.utils'
+import type { UnitCommitteeRow, UnitGroup } from '@/types/treeTypes'
+
+export const useUnitsStore = defineStore('units', {
+  state: () => ({
+    // The server's flat table: one row per unit + committee pair
+    rows: [] as UnitCommitteeRow[],
+    isLoading: false as boolean,
+  }),
+
+  getters: {
+    // The rows grouped by unit, as the sidebar tree displays them
+    units: (state): UnitGroup[] => groupByUnit(state.rows),
+  },
+
+  actions: {
+    async loadUnits() {
+      if (this.isLoading) return
+
+      this.isLoading = true
+      try {
+        this.rows = await getUnitCommittees()
+      } catch (err) {
+        console.error('Failed to load units and committees from server', err)
+        useNotificationStore().error(err)
+      } finally {
+        this.isLoading = false
+      }
+    },
+  },
+})

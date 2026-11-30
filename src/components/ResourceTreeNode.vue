@@ -1,82 +1,73 @@
 <template>
   <div class="tree-node">
+    <!-- Unit row -->
     <div
       class="node-content d-flex align-center cursor-pointer my-1"
-      :class="{ selected: isSelected }"
-      :style="{
-        marginRight: `calc(0.5rem + ${level * 1.2}rem)`,
-        marginLeft: '0.5rem',
-        paddingRight: '1rem'
-      }"
-      @click="toggleOrSelect"
+      :class="{ selected: isUnitSelected }"
+      :style="{ marginRight: '0.5rem', marginLeft: '0.5rem', paddingRight: '1rem' }"
+      @click="onUnitClick"
     >
-      <!-- <div v-if="item.icon" class="node-icon ml-2">
-        <img :src="item.icon" alt="" />
-      </div> -->
-
       <div class="node-text text-truncate flex-grow-1">
-        {{ item.label }}
+        {{ unit.unitName }}
       </div>
 
-      <div v-if="item.children?.length" class="node-action" @click.stop="toggle">
-        <v-icon size="small" :color="isSelected ? 'white' : '#8C8FA7'">
+      <div v-if="unit.committees.length" class="node-action" @click.stop="toggle">
+        <v-icon size="small" :color="isUnitSelected ? 'white' : '#8C8FA7'">
           {{ isOpen ? 'mdi-chevron-up' : 'mdi-chevron-down' }}
         </v-icon>
       </div>
     </div>
 
+    <!-- Committee rows -->
     <v-expand-transition>
-      <div v-if="isOpen && item.children?.length" class="node-children position-relative">
+      <div v-if="isOpen && unit.committees.length" class="node-children">
         <div
-          class="vertical-line"
-          v-if="level >= 1"
-          :style="{ right: `calc(1rem + ${level * 1.2 + 0.6}rem)` }"
-        ></div>
-        <ResourceTreeNode
-          v-for="child in item.children"
-          :key="child.key"
-          :item="child"
-          :selectedNode="selectedNode"
-          :level="level + 1"
-          @select="$emit('select', $event)"
-        />
+          v-for="committee in unit.committees"
+          :key="committee.committeeYv"
+          class="node-content d-flex align-center cursor-pointer my-1"
+          :class="{ selected: selectedKey === `committee:${committee.committeeYv}` }"
+          :style="{ marginRight: 'calc(0.5rem + 1.2rem)', marginLeft: '0.5rem', paddingRight: '1rem' }"
+          @click="emit('select-committee', unit, committee)"
+        >
+          <div class="node-text text-truncate flex-grow-1">
+            {{ committee.committeeName }}
+          </div>
+        </div>
       </div>
     </v-expand-transition>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import type { UnitGroup, UnitCommittee } from '@/types/treeTypes'
 
-const props = defineProps({
-  item: { type: Object, required: true }, // Ideally PropType<TreeNode>
-  selectedNode: { type: String, default: '' },
-  level: { type: Number, default: 0 }
-})
+const props = defineProps<{
+  unit: UnitGroup
+  selectedKey: string
+  // The current search text: every change reopens the unit so the matches are visible
+  search: string
+}>()
 
-const emit = defineEmits(['select'])
+const emit = defineEmits<{
+  (e: 'select-unit', unit: UnitGroup): void
+  (e: 'select-committee', unit: UnitGroup, committee: UnitCommittee): void
+}>()
 
-const isOpen = ref(props.level === 0)
-
-import { watch } from 'vue'
+const isOpen = ref(true)
 
 watch(
-  () => props.item.isExpanded,
-  (expanded) => {
-    if (expanded) {
-      isOpen.value = true
-    }
-  },
-  { immediate: true }
+  () => props.search,
+  (search) => {
+    if (search) isOpen.value = true
+  }
 )
 
-const isSelected = computed(() => props.item.key === props.selectedNode)
+const isUnitSelected = computed(() => props.selectedKey === `unit:${props.unit.unitId}`)
 
-function toggleOrSelect() {
-  emit('select', props.item)
-  if (props.item.children?.length) {
-    isOpen.value = !isOpen.value
-  }
+function onUnitClick() {
+  emit('select-unit', props.unit)
+  toggle()
 }
 
 function toggle() {
@@ -106,18 +97,8 @@ function toggle() {
   color: white;
 }
 
-.node-icon img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-}
-
 .node-text {
   font-size: 0.95rem;
-}
-
-.fw-bold {
-  font-weight: 600;
 }
 
 .node-action {
@@ -131,13 +112,5 @@ function toggle() {
 
 .node-action:hover {
   background-color: rgba(255, 255, 255, 0.1);
-}
-
-.vertical-line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background-color: #36375e; /* Connecting line color */
 }
 </style>

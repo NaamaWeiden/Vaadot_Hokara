@@ -2,6 +2,7 @@
   "system-name": "ועדות הוקרה",
   "close": "סגור",
   "noResults": "לא נמצאו תוצאות",
+  "selectCommitteePrompt": "נא לבחור ועדה",
   "notifications": {
     "genericError": "אירעה שגיאה, נסה שוב מאוחר יותר",
     "addedToCommittee": "{name} נוסף לועדה בהצלחה",

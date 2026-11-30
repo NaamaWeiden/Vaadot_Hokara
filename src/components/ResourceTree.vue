@@ -1,11 +1,13 @@
 <template>
   <div class="resource-tree w-100">
     <ResourceTreeNode
-      v-for="root in nestedTreeItems"
-      :key="root.key"
-      :item="root"
-      :selectedNode="selectedNode"
-      @select="onSelect"
+      v-for="unit in filteredUnits"
+      :key="unit.unitId"
+      :unit="unit"
+      :selectedKey="selectedKey"
+      :search="search"
+      @select-unit="onSelectUnit"
+      @select-committee="onSelectCommittee"
     />
   </div>
 </template>
@@ -13,9 +15,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import ResourceTreeNode from './ResourceTreeNode.vue'
-import type { TreeNode, Committee } from '@/types/treeTypes'
-import { findParentLabel } from '@/utils/tree.utils'
-import mockTree from '@/mock/tree.json'
+import type { UnitGroup, UnitCommittee, Committee } from '@/types/treeTypes'
+import { useUnitsStore } from '@/stores/unitsStore'
 
 const props = defineProps({
   search: { type: String, default: '' }
@@ -25,56 +26,42 @@ const emit = defineEmits<{
   (e: 'select-committee', committee: Committee | null): void
 }>()
 
-// UI stage: the tree comes from a mock file until a real data source (store/DL) exists
-const treeNodes = ref<TreeNode[]>(mockTree as TreeNode[])
+// The units are loaded into the store by the page (HomePage)
+const unitsStore = useUnitsStore()
 
-const selectedNode = ref('')
+// "unit:<id>" or "committee:<id>" - the prefix prevents a unit and a committee with the same id from clashing
+const selectedKey = ref('')
 
-// A committee is a leaf node; selecting a parent (command) clears the selected committee
-function onSelect(node: TreeNode) {
-  selectedNode.value = node.key
-  const isCommittee = !node.children?.length
-  emit(
-    'select-committee',
-    isCommittee
-      ? {
-          key: node.key,
-          name: node.label,
-          // Searches the original (unfiltered) tree, so it works while a search filter is active
-          unit: findParentLabel(treeNodes.value, node.key) ?? '',
-        }
-      : null
-  )
+const isSearching = computed(() => props.search !== '')
+
+// Clicking a unit only highlights it and clears the selected committee
+function onSelectUnit(unit: UnitGroup) {
+  selectedKey.value = `unit:${unit.unitId}`
+  emit('select-committee', null)
 }
 
-const nestedTreeItems = computed(() => {
-  const roots = treeNodes.value
+function onSelectCommittee(unit: UnitGroup, committee: UnitCommittee) {
+  selectedKey.value = `committee:${committee.committeeYv}`
+  emit('select-committee', {
+    key: committee.committeeYv,
+    name: committee.committeeName,
+    unit: unit.unitName,
+  })
+}
 
-  // Apply search filter if present
-  if (!props.search) return roots
+const filteredUnits = computed<UnitGroup[]>(() => {
+  if (!isSearching.value) return unitsStore.units
 
   const searchText = props.search.toLowerCase()
 
-  function filterNode(node: TreeNode, forceKeep: boolean = false): boolean {
-    const match = node.label.toLowerCase().includes(searchText)
-    const shouldKeep = match || forceKeep
+  return unitsStore.units.flatMap((unit) => {
+    // Unit name matches: keep the unit with all of its committees
+    if (unit.unitName.toLowerCase().includes(searchText)) return [unit]
 
-    if (node.children && node.children.length) {
-      // Recursively filter children. If this node matches, we force keep its children.
-      node.children = node.children.filter((child: TreeNode) => filterNode(child, shouldKeep))
-      if (node.children.length > 0) {
-        if (!match) {
-          node.isExpanded = true
-        }
-        return true
-      }
-    }
-    return shouldKeep
-  }
-
-  // Clone roots to avoid mutating the original state during filtering
-  const deepCloneRoots: TreeNode[] = JSON.parse(JSON.stringify(roots))
-  return deepCloneRoots.filter((root: TreeNode) => filterNode(root))
+    // Otherwise keep only the matching committees, and drop the unit if none match
+    const committees = unit.committees.filter((c) => c.committeeName.toLowerCase().includes(searchText))
+    return committees.length ? [{ ...unit, committees }] : []
+  })
 })
 </script>
 

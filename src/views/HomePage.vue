@@ -15,11 +15,17 @@
           @edit="openCommitteePopup(selectedCommittee)"
         />
         <CandidatesTable
+          v-if="selectedCommittee"
           class="flex-1-1-0"
           :groups="candidatesStore.groups"
           :loading="candidatesStore.isLoading"
           :committee-key="selectedCommittee?.key"
           @move-candidate="moveCandidate"
+        />
+        <NoContent
+          v-else
+          class="flex-1-1-0"
+          :text="t('selectCommitteePrompt')"
         />
       </div>
     </v-main>
@@ -39,10 +45,12 @@ import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
 import RightSidebar from '@/components/RightSidebar.vue'
 import CandidatesTable from '@/components/CandidatesTable.vue'
+import NoContent from '@/components/NoContent.vue'
 import CommitteeHeader from '@/components/CommitteeHeader.vue'
 import CommitteeFormPopup from '@/components/CommitteeFormPopup.vue'
 import { CANDIDATE_STATUSES, useCandidatesStore } from '@/stores/candidatesStore'
 import { useCommitteesStore } from '@/stores/committeesStore'
+import { useUnitsStore } from '@/stores/unitsStore'
 import { useNotificationStore } from '@/stores/notificationStore'
 import type { Committee, CommitteeForm } from '@/types/treeTypes'
 
@@ -50,6 +58,7 @@ const { width } = useDisplay()
 const { t } = useI18n()
 const candidatesStore = useCandidatesStore()
 const committeesStore = useCommitteesStore()
+const unitsStore = useUnitsStore()
 const notification = useNotificationStore()
 
 const selectedCommittee = ref<Committee | null>(null)
@@ -107,6 +116,7 @@ function moveCandidate(pernr: string, toStatus: string) {
 
 // TODO: later, load the candidates of the committee selected in the sidebar
 onMounted(() => {
+  unitsStore.loadUnits()
   candidatesStore.loadCandidates()
 })
 

@@ -1,8 +1,23 @@
-export interface TreeNode {
-  key: string
-  label: string
-  isExpanded?: boolean
-  children: TreeNode[]
+// One row of the server's UnitCommittee entity: a unit and one of its committees.
+// A unit appears in several rows, once per committee. The field names are the server's.
+export interface UnitCommitteeRow {
+  unitId: string
+  unitName: string
+  committeeYv: string
+  committeeName: string
+}
+
+// A committee inside a unit
+export interface UnitCommittee {
+  committeeYv: string
+  committeeName: string
+}
+
+// A unit with all its committees, as displayed in the sidebar tree
+export interface UnitGroup {
+  unitId: string
+  unitName: string
+  committees: UnitCommittee[]
 }
 
 // The committee (leaf node) currently selected in the sidebar tree

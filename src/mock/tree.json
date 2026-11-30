@@ -1,25 +1,7 @@
-[
-  {
-    "key": "south",
-    "label": "פיקוד דרום",
-    "children": [
-      { "key": "south-1", "label": "ועדת תמריצים", "children": [] }
-    ]
-  },
-  {
-    "key": "north",
-    "label": "פיקוד צפון",
-    "children": [
-      { "key": "north-1", "label": "ועדת תמריצים", "children": [] }
-    ]
-  },
-  {
-    "key": "tikshuv",
-    "label": "פיקוד תקשוב",
-    "children": [
-      { "key": "tikshuv-1", "label": "ועדת תמריצים", "children": [] },
-      { "key": "tikshuv-2", "label": "ועדת פעימת אפריל 2026", "children": [] },
-      { "key": "tikshuv-3", "label": "ועדת דרגות", "children": [] }
-    ]
-  }
+﻿[
+  { "unitId": "10000001", "unitName": "פיקוד דרום", "committeeYv": "20000001", "committeeName": "ועדת תמריצים" },
+  { "unitId": "10000002", "unitName": "פיקוד צפון", "committeeYv": "20000002", "committeeName": "ועדת תמריצים" },
+  { "unitId": "10000003", "unitName": "פיקוד תקשוב", "committeeYv": "20000003", "committeeName": "ועדת תמריצים" },
+  { "unitId": "10000003", "unitName": "פיקוד תקשוב", "committeeYv": "20000004", "committeeName": "ועדת פעימת אפריל 2026" },
+  { "unitId": "10000003", "unitName": "פיקוד תקשוב", "committeeYv": "20000005", "committeeName": "ועדת דרגות" }
 ]
