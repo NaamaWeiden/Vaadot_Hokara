@@ -1,5 +1,5 @@
 import apiClient from './apiClient'
-import type { UnitCommitteeRow } from '@/types/treeTypes'
+import type { UnitCommitteeRow, UserUnit } from '@/types/treeTypes'
 
 import mockUnitCommittees from '@/mock/tree.json'
 
@@ -18,6 +18,30 @@ export const getUnitCommittees = async (): Promise<UnitCommitteeRow[]> => {
     return response.data as UnitCommitteeRow[]
   } catch (error) {
     console.error('Failed to fetch UnitCommitteeSet from SAP.', error)
+    throw error
+  }
+}
+
+// The units the user can pick in the committee form - calls the server's GetUserUnits function import.
+// Each row holds the unit code (Objid) and the unit name (Stext).
+export const getUserUnits = async (): Promise<UserUnit[]> => {
+  if (USE_MOCK) {
+    // Simulates the server (inline, so no new mock file is needed).
+    // The codes match the unitId values in mock/tree.json, so editing a mock committee shows its unit as selected.
+    const mockUserUnits: UserUnit[] = [
+      { Objid: '10000003', Stext: 'פיקוד תקשוב' },
+      { Objid: '10000002', Stext: 'פיקוד צפון' },
+      { Objid: '10000004', Stext: 'פיקוד מרכז' },
+      { Objid: '10000001', Stext: 'פיקוד דרום' },
+    ]
+    return new Promise((resolve) => setTimeout(() => resolve(mockUserUnits), 500))
+  }
+
+  try {
+    const response = await apiClient.get('/GetUserUnits')
+    return response.data as UserUnit[]
+  } catch (error) {
+    console.error('Failed to fetch GetUserUnits from SAP.', error)
     throw error
   }
 }

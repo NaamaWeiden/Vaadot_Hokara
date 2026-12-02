@@ -40,7 +40,7 @@
         </div>
 
         <div v-else class="atc-list d-flex flex-column pa-1">
-          <template v-for="(candidate, index) in candidatesStore.availableCandidates" :key="candidate.pernr">
+          <template v-for="(candidate, index) in results" :key="candidate.pernr">
             <!-- The whole row adds the candidate. The button has no handler of its own: its click bubbles here,
                  so it runs once, and it keeps the row reachable by keyboard (Tab + Enter/Space).
                  keydown.enter.stop keeps Enter away from v-menu, which would otherwise cancel it and close the menu -->
@@ -73,7 +73,7 @@
                 <span>{{ t('candidates.addCandidate') }}</span>
               </button>
             </div>
-            <div v-if="index < candidatesStore.availableCandidates.length - 1" class="atc-divider" />
+            <div v-if="index < results.length - 1" class="atc-divider" />
           </template>
         </div>
       </div>
@@ -82,19 +82,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { watchDebounced } from '@vueuse/core'
 import type { VTextField } from 'vuetify/components'
 import { useCandidatesStore } from '@/stores/candidatesStore'
 import { useNotificationStore } from '@/stores/notificationStore'
-import { getCandidateSearchTerm } from '@/utils/candidates.utils'
+import { useCandidateSearch } from '@/composables/useCandidateSearch'
 import type { AvailableCandidate } from '@/types/candidates'
 import Btn from './Btn.vue'
 
-const SEARCH_DEBOUNCE_MS = 300
-
-const props = defineProps<{
+defineProps<{
   // The committee selected in the sidebar - the button is disabled while there is none
   committeeKey?: string
 }>()
@@ -109,39 +106,12 @@ const candidatesStore = useCandidatesStore()
 const notification = useNotificationStore()
 
 const open = ref(false)
-const search = ref('')
 const searchField = ref<VTextField | null>(null)
 
-// null while the input is too short to search
-const searchTerm = computed(() => getCandidateSearchTerm(search.value))
-
-// From the moment the term is long enough until its results arrive (the debounce wait + the server call).
-// The store sets availableSearchTerm only when a response arrives, so a different term means "not answered yet".
-const isLoading = computed(
-  () => !!searchTerm.value && candidatesStore.availableSearchTerm !== searchTerm.value
-)
-
-const showNoResults = computed(
-  () => !isLoading.value && candidatesStore.availableCandidates.length === 0
-)
+const { search, searchTerm, isLoading, results, showNoResults } = useCandidateSearch()
 
 // pernrs whose avatar failed to load - kept per row, so one broken image does not hide the others
 const failedAvatars = reactive(new Set<string>())
-
-// Below the threshold the results are cleared right away; above it the server is called once typing pauses
-watch(searchTerm, (term) => {
-  if (!term) candidatesStore.clearAvailableCandidates()
-})
-
-watchDebounced(
-  searchTerm,
-  (term) => {
-    if (term && props.committeeKey) {
-      candidatesStore.searchAvailableCandidates(props.committeeKey, term)
-    }
-  },
-  { debounce: SEARCH_DEBOUNCE_MS }
-)
 
 // Every open starts with an empty search
 watch(open, (isOpen) => {
@@ -153,6 +123,9 @@ function addCandidate(candidate: AvailableCandidate) {
   if (candidatesStore.addCandidateToCommittee(candidate)) {
     notification.success(t('notifications.addedToCommittee', { name: candidate.name }))
     emit('added', candidate.pernr)
+  } else {
+    // The search finds all people, including the ones already in the committee
+    notification.error(t('notifications.alreadyInCommittee', { name: candidate.name }))
   }
   open.value = false
 }

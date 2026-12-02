@@ -18,7 +18,7 @@ export const CANDIDATE_STATUSES: { id: CandidateStatus; titleKey: string }[] = [
 // The status of a candidate added to the committee
 const ADD_TO_COMMITTEE_STATUS: CandidateStatus = 'planning'
 
-// Id of the latest search for candidates to add - an older response that arrives late is ignored
+// Id of the latest people search - an older response that arrives late is ignored
 let availableSearchId = 0
 
 export const useCandidatesStore = defineStore('candidates', {
@@ -26,7 +26,7 @@ export const useCandidatesStore = defineStore('candidates', {
     // All the committee's candidates, as the server returns them (one flat list)
     candidates: [] as Candidate[],
     isLoading: false as boolean,
-    // Search results of the "add to committee" menu
+    // Results of the people search, shared by every search field (see useCandidateSearch)
     availableCandidates: [] as AvailableCandidate[],
     // The term availableCandidates belong to - set when a response arrives (null = no search yet)
     availableSearchTerm: null as string | null,
@@ -71,10 +71,10 @@ export const useCandidatesStore = defineStore('candidates', {
       return fromStatus
     },
 
-    async searchAvailableCandidates(committeeKey: string, searchTerm: string) {
+    async searchAvailableCandidates(searchTerm: string) {
       const searchId = ++availableSearchId
       try {
-        const candidates = await getAvailableCandidates(committeeKey, searchTerm)
+        const candidates = await getAvailableCandidates(searchTerm)
         if (searchId !== availableSearchId) return
 
         this.availableCandidates = candidates
@@ -83,7 +83,7 @@ export const useCandidatesStore = defineStore('candidates', {
         if (searchId !== availableSearchId) return
         this.availableCandidates = []
         this.availableSearchTerm = searchTerm
-        console.error('Failed to search candidates to add to the committee', err)
+        console.error('Failed to search people', err)
         useNotificationStore().error(err)
       }
     },

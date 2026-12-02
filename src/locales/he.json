@@ -6,6 +6,7 @@
   "notifications": {
     "genericError": "אירעה שגיאה, נסה שוב מאוחר יותר",
     "addedToCommittee": "{name} נוסף לועדה בהצלחה",
+    "alreadyInCommittee": "{name} כבר קיים בועדה",
     "committeeCreated": "הועדה {name} נוצרה בהצלחה",
     "committeeUpdated": "הועדה {name} עודכנה בהצלחה"
   },

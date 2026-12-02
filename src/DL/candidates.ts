@@ -29,13 +29,10 @@ export const getCommitteeCandidates = async (): Promise<Candidate[]> => {
   }
 }
 
-// Candidates that can still be added to the committee, filtered on the server by searchTerm
-// (a pernr or a name - the server decides which one it is).
-// TODO: replace AvailableCandidateSet and the $filter field names with the real ones once the service exists
-export const getAvailableCandidates = async (
-  committeeKey: string,
-  searchTerm: string
-): Promise<AvailableCandidate[]> => {
+// People found on the server by searchTerm (a pernr or a name - the server decides which one it is).
+// The one people search of the app: used by "add to committee" and by the committee popup (managers, viewers).
+// TODO: replace AvailableCandidateSet and the $filter field name with the real ones once the service exists
+export const getAvailableCandidates = async (searchTerm: string): Promise<AvailableCandidate[]> => {
   if (USE_MOCK) {
     // Simulates the server-side search on the mock list
     const term = searchTerm.toLowerCase()
@@ -50,7 +47,7 @@ export const getAvailableCandidates = async (
   try {
     const response = await apiClient.get('/AvailableCandidateSet', {
       params: {
-        $filter: `CommitteeKey eq ${toODataString(committeeKey)} and SearchTerm eq ${toODataString(searchTerm)}`
+        $filter: `SearchTerm eq ${toODataString(searchTerm)}`
       }
     })
     return response.data as AvailableCandidate[]

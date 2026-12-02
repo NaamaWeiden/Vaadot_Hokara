@@ -39,8 +39,11 @@
         </label>
         <v-autocomplete
           id="committee-unit"
-          v-model="form.unit"
-          :items="unitOptions"
+          v-model="form.unitId"
+          :items="unitsStore.userUnits"
+          item-title="Stext"
+          item-value="Objid"
+          :loading="unitsStore.isLoadingUserUnits"
           append-inner-icon="mdi-magnify"
           v-bind="fieldProps"
         />
@@ -79,34 +82,14 @@
       <label for="committee-managers" class="committee-form__label">
         {{ t('committee.form.fields.managers') }}
       </label>
-      <v-autocomplete
-        id="committee-managers"
-        v-model="form.managers"
-        :items="peopleOptions"
-        :placeholder="t('committee.form.placeholders.searchPeople')"
-        append-inner-icon="mdi-account-search-outline"
-        multiple
-        chips
-        closable-chips
-        v-bind="fieldProps"
-      />
+      <PeopleSearchField id="committee-managers" v-model="form.managers" v-bind="fieldProps" />
     </div>
 
     <div class="committee-form__field">
       <label for="committee-viewers" class="committee-form__label">
         {{ t('committee.form.fields.viewers') }}
       </label>
-      <v-autocomplete
-        id="committee-viewers"
-        v-model="form.viewers"
-        :items="peopleOptions"
-        :placeholder="t('committee.form.placeholders.searchPeople')"
-        append-inner-icon="mdi-account-search-outline"
-        multiple
-        chips
-        closable-chips
-        v-bind="fieldProps"
-      />
+      <PeopleSearchField id="committee-viewers" v-model="form.viewers" v-bind="fieldProps" />
     </div>
 
     <div class="committee-form__field">
@@ -147,6 +130,8 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GenericPopup from './GenericPopup.vue'
 import Btn from './Btn.vue'
+import PeopleSearchField from './PeopleSearchField.vue'
+import { useUnitsStore } from '@/stores/unitsStore'
 import type { Committee, CommitteeForm } from '@/types/treeTypes'
 
 const props = defineProps<{
@@ -163,6 +148,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const unitsStore = useUnitsStore()
 
 const isEditMode = computed(() => props.committee !== null)
 
@@ -175,6 +161,7 @@ const title = computed(() =>
 function toForm(committee: Committee | null): CommitteeForm {
   return {
     name: committee?.name ?? '',
+    unitId: committee?.unitId ?? '',
     unit: committee?.unit ?? '',
     type: committee?.type ?? '',
     startDate: committee?.startDate ?? '',
@@ -191,7 +178,10 @@ const form = ref<CommitteeForm>(toForm(null))
 watch(
   () => props.modelValue,
   (isOpen) => {
-    if (isOpen) form.value = toForm(props.committee)
+    if (isOpen) {
+      form.value = toForm(props.committee)
+      unitsStore.loadUserUnits()
+    }
   }
 )
 
@@ -206,8 +196,6 @@ const fieldProps = {
 
 // TODO: mock options - load them from the server once it exists
 const typeOptions = ['ועדת  הוקרה']
-const unitOptions = ['פיקוד תקשוב', 'פיקוד צפון', 'פיקוד מרכז', 'פיקוד דרום']
-const peopleOptions = ['אלון כהן', 'מיה לוי', 'דור לוי', 'רס"ן ומעלה', 'קציני סגל', 'קציני משא"ן']
 
 // The candidates table columns the user can choose to show
 const columnOptions = computed(() => [
@@ -232,9 +220,11 @@ function close() {
 }
 
 // The parent closes the popup only after the server saved the committee,
-// so on an error the popup stays open with what the user filled in
+// so on an error the popup stays open with what the user filled in.
+// The form edits only the unit code - the unit name is taken from the units list so the two always match.
 function save() {
-  emit('save', { ...form.value })
+  const selectedUnit = unitsStore.userUnits.find((unit) => unit.Objid === form.value.unitId)
+  emit('save', { ...form.value, unit: selectedUnit?.Stext ?? form.value.unit })
 }
 </script>
 

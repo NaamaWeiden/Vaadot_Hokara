@@ -45,6 +45,7 @@ function onSelectCommittee(unit: UnitGroup, committee: UnitCommittee) {
   emit('select-committee', {
     key: committee.committeeYv,
     name: committee.committeeName,
+    unitId: unit.unitId,
     unit: unit.unitName,
   })
 }
