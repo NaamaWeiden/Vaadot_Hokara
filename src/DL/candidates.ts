@@ -1,5 +1,10 @@
 import apiClient from './apiClient'
-import type { AvailableCandidate, Candidate } from '@/types/candidates'
+import type {
+  AvailableCandidate,
+  Candidate,
+  CandidateStatus,
+  SoldierRow,
+} from '@/types/candidates'
 
 import mockCandidates from '@/mock/candidates.json'
 import mockAvailableCandidates from '@/mock/availableCandidates.json'
@@ -9,22 +14,39 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 // OData string literals escape a single quote by doubling it
 const toODataString = (value: string) => `'${value.replace(/'/g, "''")}'`
 
-// All the committee's candidates in one flat list - each one has its own status
-// TODO: replace CommitteeCandidateSet with the real EntitySet once the service exists
-export const getCommitteeCandidates = async (): Promise<Candidate[]> => {
+// Converts a Solider row of the server to the candidate the table displays
+// TODO: Solider has no avatar, rank, age, tatash and notes yet - they stay empty until the server sends them
+const toCandidate = (row: SoldierRow): Candidate => ({
+  pernr: row.Pernr,
+  name: `${row.Vorna} ${row.Nachn}`.trim(),
+  avatar: '',
+  unit: row.Stext,
+  rank: '',
+  age: null,
+  tatash: '',
+  notes: [],
+  status: row.Istat as CandidateStatus,
+})
+
+// All the candidates of one committee (committeeYv is the committee's key) in one flat list -
+// each one has its own status
+export const getCommitteeCandidates = async (committeeYv: string): Promise<Candidate[]> => {
   if (USE_MOCK) {
-    return new Promise((resolve) => setTimeout(() => resolve(mockCandidates as Candidate[]), 500))
+    // The mock holds a list per committee key; an unknown committee has no candidates
+    const mock = mockCandidates as Record<string, Candidate[]>
+    return new Promise((resolve) => setTimeout(() => resolve(mock[committeeYv] ?? []), 500))
   }
 
   try {
-    const response = await apiClient.get('/CommitteeCandidateSet', {
+    // GetCommitteeSoldiers function import: YV is an Edm.String parameter, so it is sent quoted ('20000001')
+    const response = await apiClient.get('/GetCommitteeSoldiers', {
       params: {
-        $expand: 'notes'
+        YV: toODataString(committeeYv)
       }
     })
-    return response.data as Candidate[]
+    return (response.data as SoldierRow[]).map(toCandidate)
   } catch (error) {
-    console.error('Failed to fetch CommitteeCandidateSet from SAP.', error)
+    console.error(`Failed to fetch the candidates of committee ${committeeYv} from SAP.`, error)
     throw error
   }
 }

@@ -16,6 +16,7 @@
         />
         <CandidatesTable
           v-if="selectedCommittee"
+          :key="selectedCommittee.key"
           class="flex-1-1-0"
           :groups="candidatesStore.groups"
           :loading="candidatesStore.isLoading"
@@ -40,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
 import RightSidebar from '@/components/RightSidebar.vue'
@@ -114,10 +115,21 @@ function moveCandidate(pernr: string, toStatus: string) {
   )
 }
 
-// TODO: later, load the candidates of the committee selected in the sidebar
+// Loads the candidates whenever another committee is selected in the sidebar.
+// Watches only the key: saving the selected committee replaces the object but keeps the key, so nothing is reloaded.
+watch(
+  () => selectedCommittee.value?.key,
+  (committeeKey) => {
+    // The open "undo" message belongs to the previous committee - its candidate may also be in the new one
+    if (notification.action) notification.close()
+
+    if (committeeKey) candidatesStore.loadCandidates(committeeKey)
+    else candidatesStore.clearCandidates()
+  }
+)
+
 onMounted(() => {
   unitsStore.loadUnits()
-  candidatesStore.loadCandidates()
 })
 
 // Determine responsive width (15vw, constrained to reasonable min/max)

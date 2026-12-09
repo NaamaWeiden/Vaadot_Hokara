@@ -38,7 +38,10 @@ export const getUserUnits = async (): Promise<UserUnit[]> => {
   }
 
   try {
-    const response = await apiClient.get('/GetUserUnits')
+    // IvGetText = true: the function import also returns the unit names (Stext)
+    const response = await apiClient.get('/GetUserUnits', {
+      params: { IvGetText: true }
+    })
     return response.data as UserUnit[]
   } catch (error) {
     console.error('Failed to fetch GetUserUnits from SAP.', error)

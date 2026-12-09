@@ -13,12 +13,29 @@ export interface Candidate {
   avatar: string
   unit: string
   rank: string
-  age: number
+  // null while the server does not send the age
+  age: number | null
   // Date as YYYYMMDD string (the format the existing SAP server uses for dates)
   tatash: string
   notes: CandidateNote[]
   // The status decides which group of the table the candidate is shown in
   status: CandidateStatus
+}
+
+// One row of the server's Solider entity, returned by the GetCommitteeSoldiers function import.
+// The field names are the server's - DL/candidates converts each row to a Candidate.
+export interface SoldierRow {
+  Pernr: string
+  // Unit code
+  Orgeh: string
+  // Unit name
+  Stext: string
+  // First name
+  Vorna: string
+  // Last name
+  Nachn: string
+  // Status - TODO: align its values with CandidateStatus once the server defines them
+  Istat: string
 }
 
 // A candidate found in the "add to committee" search - not in the committee yet, so it has no status

@@ -15,7 +15,7 @@ export function getCandidateValue(candidate: Candidate, field: string): string {
     case 'rank':
       return candidate.rank
     case 'age':
-      return String(candidate.age)
+      return candidate.age === null ? '' : String(candidate.age)
     case 'tatash':
       return candidate.tatash
     default:
