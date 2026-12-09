@@ -21,9 +21,12 @@ const ADD_TO_COMMITTEE_STATUS: CandidateStatus = 'planning'
 // Id of the latest people search - an older response that arrives late is ignored
 let availableSearchId = 0
 
+// Id of the latest candidates load - the response of a committee that is no longer selected is ignored
+let candidatesLoadId = 0
+
 export const useCandidatesStore = defineStore('candidates', {
   state: () => ({
-    // All the committee's candidates, as the server returns them (one flat list)
+    // The selected committee's candidates, as the server returns them (one flat list)
     candidates: [] as Candidate[],
     isLoading: false as boolean,
     // Results of the people search, shared by every search field (see useCandidateSearch)
@@ -42,18 +45,33 @@ export const useCandidatesStore = defineStore('candidates', {
   },
 
   actions: {
-    async loadCandidates() {
-      if (this.isLoading) return
-
+    // Loads the candidates of the committee with this key (committeeYv).
+    // Selecting another committee while a load is running starts a new load, and the old response is ignored.
+    async loadCandidates(committeeYv: string) {
+      const loadId = ++candidatesLoadId
+      // Empty right away, so the previous committee's candidates are not shown under the loader
+      this.candidates = []
       this.isLoading = true
       try {
-        this.candidates = await getCommitteeCandidates()
+        const candidates = await getCommitteeCandidates(committeeYv)
+        if (loadId !== candidatesLoadId) return
+
+        this.candidates = candidates
       } catch (err) {
+        if (loadId !== candidatesLoadId) return
         console.error('Failed to load candidates from server', err)
         useNotificationStore().error(err)
       } finally {
-        this.isLoading = false
+        // Only the latest load ends the loading - an old one must not hide the loader of the current one
+        if (loadId === candidatesLoadId) this.isLoading = false
       }
+    },
+
+    // No committee is selected: drops the candidates and the response of a load that is still running
+    clearCandidates() {
+      candidatesLoadId++
+      this.candidates = []
+      this.isLoading = false
     },
 
     // Changes a candidate's status, which moves it to that status' group.
