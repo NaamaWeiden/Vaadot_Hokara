@@ -73,28 +73,15 @@ function openCommitteePopup(committee: Committee | null) {
   isCommitteePopupOpen.value = true
 }
 
-// Sends the committee to the server (the same call for a new committee and an edited one).
+// Creates a new committee on the server (the popup offers saving only when creating).
 // On an error the store already shows the server's message and the popup stays open.
 async function saveCommittee(form: CommitteeForm) {
-  const isNew = !editedCommittee.value
-  // An empty key tells the server this is a new committee
-  const committee: Committee = {
-    ...editedCommittee.value,
-    key: editedCommittee.value?.key ?? '',
-    ...form,
-  }
-
-  const saved = await committeesStore.save(committee)
-  if (!saved) return
+  const created = await committeesStore.create(form)
+  if (!created) return
 
   isCommitteePopupOpen.value = false
-  if (isNew) {
-    // TODO: add the new committee to the sidebar tree once the tree comes from the server
-    notification.success(t('notifications.committeeCreated', { name: saved.name }))
-  } else {
-    selectedCommittee.value = saved
-    notification.success(t('notifications.committeeUpdated', { name: saved.name }))
-  }
+  // TODO: add the new committee to the sidebar tree once the tree comes from the server
+  notification.success(t('notifications.committeeCreated', { name: form.name }))
 }
 
 // After a move (by drag or by the row menu) a success message offers to undo it

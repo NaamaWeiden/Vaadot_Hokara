@@ -10,9 +10,10 @@ export interface UnitCommitteeRow {
 }
 
 // One row returned by the server's GetUserUnits function import.
-// Objid is the unit code (sent back to the server), Stext is the unit name (shown to the user).
+// Objid + Otype identify the unit (sent back to the server), Stext is the unit name (shown to the user).
 export interface UserUnit {
   Objid: string
+  Otype: string
   Stext: string
 }
 
@@ -49,6 +50,9 @@ export interface Committee {
   unitId: string
   // Name of that unit - for display only, always matches unitId
   unit: string
+  // Object type of that unit (the server's Otype) - always matches unitId
+  unitOtype?: string
+  // The committee type's object id - sent to the server as YP
   type?: string
   startDate?: string
   endDate?: string
@@ -61,3 +65,18 @@ export interface Committee {
 // The editable draft used by the create/edit committee popup.
 // Every field is required so each input always has a value, and there is no key since a new committee has none yet.
 export type CommitteeForm = Required<Omit<Committee, 'key'>>
+
+// The body sent to the server to create a committee (a deep insert to CommitteeSet).
+// The field names are the server's. CommitteePernrs is the navigation property to CommitteePernr -
+// the server reads it into the COMMITTEEPERNRS table of its deep structure.
+export interface CommitteePayload {
+  YP: string
+  UNIT_OBJID: string
+  UNIT_OTYPE: string
+  // Edm.DateTime - "YYYY-MM-DDT00:00:00"
+  END_DATE: string
+  // The selected column codes joined by ',' (e.g. "01,02,03") - the server splits them back
+  QUERIES: string
+  DESCRIPTION: string
+  CommitteePernrs: { Pernr: string }[]
+}

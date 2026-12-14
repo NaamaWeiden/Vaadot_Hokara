@@ -1,6 +1,29 @@
-import type { Candidate } from '@/types/candidates'
+import type { Candidate, CandidateStatus, SoldierRow } from '@/types/candidates'
 import type { TableHeader } from '@/types/table'
 import { formatDateString } from '@/utils/dateUtils'
+
+// The server's Istat code -> the client's status
+const STATUS_BY_ISTAT: Record<string, CandidateStatus> = {
+  '1': 'planning',
+  '2': 'summarized',
+  '5': 'rejected',
+}
+
+// Converts a Solider row of the server to the candidate the table displays
+// TODO: Solider has no avatar, rank, age, tatash and notes yet - they stay empty until the server sends them
+export function toCandidate(row: SoldierRow): Candidate {
+  return {
+    pernr: row.Pernr,
+    name: `${row.Vorna} ${row.Nachn}`.trim(),
+    avatar: '',
+    unit: row.Stext,
+    rank: '',
+    age: null,
+    tatash: '',
+    notes: [],
+    status: STATUS_BY_ISTAT[row.Istat] as CandidateStatus,
+  }
+}
 
 // Raw (unformatted) value of a candidate for a column - used by search, sort and filter
 export function getCandidateValue(candidate: Candidate, field: string): string {

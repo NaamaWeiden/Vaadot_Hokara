@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
-import { getDomainValues, saveCommittee } from '@/DL/committees'
+import { createCommittee, getDomainValues } from '@/DL/committees'
 import { useNotificationStore } from '@/stores/notificationStore'
-import type { Committee, DomainOption } from '@/types/treeTypes'
+import { toCommitteePayload } from '@/utils/committees.utils'
+import type { CommitteeForm, DomainOption } from '@/types/treeTypes'
 
 export const useCommitteesStore = defineStore('committees', {
   state: () => ({
@@ -27,16 +28,17 @@ export const useCommitteesStore = defineStore('committees', {
       }
     },
 
-    // Creates or updates a committee on the server.
-    // Returns the saved committee, or null when the save failed (the error message is already shown).
-    async save(committee: Committee): Promise<Committee | null> {
+    // Creates a new committee on the server.
+    // Returns true when it was saved, false when the save failed (the error message is already shown).
+    async create(form: CommitteeForm): Promise<boolean> {
       this.isSaving = true
       try {
-        return await saveCommittee(committee)
+        await createCommittee(toCommitteePayload(form))
+        return true
       } catch (err) {
-        console.error('Failed to save committee', err)
+        console.error('Failed to create committee', err)
         useNotificationStore().error(err)
-        return null
+        return false
       } finally {
         this.isSaving = false
       }

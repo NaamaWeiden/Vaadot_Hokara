@@ -4,7 +4,7 @@ export interface CandidateNote {
   author: string
 }
 
-// The server sends the status as a code (SoldierRow.Istat) - DL/candidates maps it to these values
+// The server sends the status as a code (SoldierRow.Istat) - toCandidate (utils/candidates.utils) maps it to these values
 export type CandidateStatus = 'summarized' | 'planning' | 'rejected'
 
 export interface Candidate {
@@ -23,7 +23,7 @@ export interface Candidate {
 }
 
 // One row of the server's Solider entity, returned by the GetCommitteeSoldiers function import.
-// The field names are the server's - DL/candidates converts each row to a Candidate.
+// The field names are the server's - toCandidate (utils/candidates.utils) converts each row to a Candidate.
 export interface SoldierRow {
   Pernr: string
   // Unit code
@@ -34,7 +34,7 @@ export interface SoldierRow {
   Vorna: string
   // Last name
   Nachn: string
-  // Status code: '1' = planning, '2' = summarized, '5' = rejected (DL/candidates maps it to CandidateStatus)
+  // Status code: '1' = planning, '2' = summarized, '5' = rejected (toCandidate maps it to CandidateStatus)
   Istat: string
 }
 

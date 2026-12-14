@@ -30,7 +30,14 @@
         <label for="committee-type" class="committee-form__label">
           {{ t('committee.form.fields.type') }}
         </label>
-        <v-select id="committee-type" v-model="form.type" :items="typeOptions" v-bind="fieldProps" />
+        <v-select
+          id="committee-type"
+          v-model="form.type"
+          :items="typeOptions"
+          item-title="title"
+          item-value="value"
+          v-bind="fieldProps"
+        />
       </div>
 
       <div class="committee-form__field">
@@ -115,10 +122,12 @@
     </div>
 
     <template #footer>
+      <!-- TODO: editing is not saved on the server yet, so the save button is shown only when creating -->
       <Btn
+        v-if="!isEditMode"
         :text="t('committee.form.save')"
         :isPrimary="true"
-        :disabled="saving"
+        :disabled="saving || !isFormValid"
         @clicked="save"
       />
       <button type="button" class="committee-form__cancel" @click="close">
@@ -168,6 +177,7 @@ function toForm(committee: Committee | null): CommitteeForm {
     name: committee?.name ?? '',
     unitId: committee?.unitId ?? '',
     unit: committee?.unit ?? '',
+    unitOtype: committee?.unitOtype ?? '',
     type: committee?.type ?? '',
     startDate: committee?.startDate ?? '',
     endDate: committee?.endDate ?? '',
@@ -178,6 +188,12 @@ function toForm(committee: Committee | null): CommitteeForm {
 }
 
 const form = ref<CommitteeForm>(toForm(null))
+
+// The fields the server needs to create a committee
+const isFormValid = computed(
+  () =>
+    !!form.value.name.trim() && !!form.value.type && !!form.value.unitId && !!form.value.endDate
+)
 
 // Refill the draft every time the popup opens, so no leftovers remain from the previous time
 watch(
@@ -200,8 +216,9 @@ const fieldProps = {
   hideDetails: true,
 } as const
 
-// TODO: mock options - load them from the server once it exists
-const typeOptions = ['ועדת  הוקרה']
+// TODO: mock options - load them from the server once it exists.
+// value = the committee type's object id, sent to the server as YP
+const typeOptions = [{ title: 'ועדת הוקרה', value: '50012828' }]
 
 const MAX_DISPLAY_COLUMNS = 10
 
@@ -217,10 +234,14 @@ function close() {
 
 // The parent closes the popup only after the server saved the committee,
 // so on an error the popup stays open with what the user filled in.
-// The form edits only the unit code - the unit name is taken from the units list so the two always match.
+// The form edits only the unit code - the unit name and type are taken from the units list so they always match.
 function save() {
   const selectedUnit = unitsStore.userUnits.find((unit) => unit.Objid === form.value.unitId)
-  emit('save', { ...form.value, unit: selectedUnit?.Stext ?? form.value.unit })
+  emit('save', {
+    ...form.value,
+    unit: selectedUnit?.Stext ?? form.value.unit,
+    unitOtype: selectedUnit?.Otype ?? form.value.unitOtype,
+  })
 }
 </script>
 

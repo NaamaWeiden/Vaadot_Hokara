@@ -23,16 +23,16 @@ export const getUnitCommittees = async (): Promise<UnitCommitteeRow[]> => {
 }
 
 // The units the user can pick in the committee form - calls the server's GetUserUnits function import.
-// Each row holds the unit code (Objid) and the unit name (Stext).
+// Each row holds the unit code and type (Objid, Otype) and the unit name (Stext).
 export const getUserUnits = async (): Promise<UserUnit[]> => {
   if (USE_MOCK) {
     // Simulates the server (inline, so no new mock file is needed).
     // The codes match the unitId values in mock/tree.json, so editing a mock committee shows its unit as selected.
     const mockUserUnits: UserUnit[] = [
-      { Objid: '10000003', Stext: 'פיקוד תקשוב' },
-      { Objid: '10000002', Stext: 'פיקוד צפון' },
-      { Objid: '10000004', Stext: 'פיקוד מרכז' },
-      { Objid: '10000001', Stext: 'פיקוד דרום' },
+      { Objid: '10000003', Otype: 'O', Stext: 'פיקוד תקשוב' },
+      { Objid: '10000002', Otype: 'O', Stext: 'פיקוד צפון' },
+      { Objid: '10000004', Otype: 'O', Stext: 'פיקוד מרכז' },
+      { Objid: '10000001', Otype: 'O', Stext: 'פיקוד דרום' },
     ]
     return new Promise((resolve) => setTimeout(() => resolve(mockUserUnits), 500))
   }
