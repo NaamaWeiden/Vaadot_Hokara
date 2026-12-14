@@ -16,6 +16,13 @@ export interface UserUnit {
   Stext: string
 }
 
+// One row returned by the server's GetDomainValues function import.
+// Code is what is saved (e.g. "01"), Text is shown to the user (e.g. "דרגה").
+export interface DomainOption {
+  Code: string
+  Text: string
+}
+
 // A committee inside a unit
 export interface UnitCommittee {
   committeeYv: string
@@ -47,7 +54,7 @@ export interface Committee {
   endDate?: string
   managers?: CommitteePerson[]
   viewers?: CommitteePerson[]
-  // Columns shown in the candidates table (up to 10)
+  // Codes (DomainOption.Code) of the columns shown in the candidates table (up to 10)
   displayColumns?: string[]
 }
 

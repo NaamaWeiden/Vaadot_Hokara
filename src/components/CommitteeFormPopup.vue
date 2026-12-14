@@ -100,8 +100,11 @@
       <v-autocomplete
         id="committee-columns"
         v-model="form.displayColumns"
-        :items="columnOptions"
+        :items="committeesStore.displayColumnOptions"
+        item-title="Text"
+        item-value="Code"
         :item-props="columnItemProps"
+        :loading="committeesStore.isLoadingDisplayColumnOptions"
         :placeholder="t('committee.form.placeholders.selectColumns')"
         append-inner-icon="mdi-table-large"
         multiple
@@ -132,7 +135,8 @@ import GenericPopup from './GenericPopup.vue'
 import Btn from './Btn.vue'
 import PeopleSearchField from './PeopleSearchField.vue'
 import { useUnitsStore } from '@/stores/unitsStore'
-import type { Committee, CommitteeForm } from '@/types/treeTypes'
+import { useCommitteesStore } from '@/stores/committeesStore'
+import type { Committee, CommitteeForm, DomainOption } from '@/types/treeTypes'
 
 const props = defineProps<{
   modelValue: boolean
@@ -149,6 +153,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const unitsStore = useUnitsStore()
+const committeesStore = useCommitteesStore()
 
 const isEditMode = computed(() => props.committee !== null)
 
@@ -181,6 +186,7 @@ watch(
     if (isOpen) {
       form.value = toForm(props.committee)
       unitsStore.loadUserUnits()
+      committeesStore.loadDisplayColumnOptions()
     }
   }
 )
@@ -197,22 +203,12 @@ const fieldProps = {
 // TODO: mock options - load them from the server once it exists
 const typeOptions = ['ועדת  הוקרה']
 
-// The candidates table columns the user can choose to show
-const columnOptions = computed(() => [
-  { value: 'name', title: t('candidates.columns.name') },
-  { value: 'unit', title: t('candidates.columns.unit') },
-  { value: 'rank', title: t('candidates.columns.rank') },
-  { value: 'age', title: t('candidates.columns.age') },
-  { value: 'tatash', title: t('candidates.columns.tatash') },
-  { value: 'notes', title: t('candidates.columns.notes') },
-])
-
 const MAX_DISPLAY_COLUMNS = 10
 
 // Once the limit is reached, the columns that are not selected yet are disabled in the list
-function columnItemProps(item: { value: string }) {
+function columnItemProps(item: DomainOption) {
   const isFull = form.value.displayColumns.length >= MAX_DISPLAY_COLUMNS
-  return { disabled: isFull && !form.value.displayColumns.includes(item.value) }
+  return { disabled: isFull && !form.value.displayColumns.includes(item.Code) }
 }
 
 function close() {

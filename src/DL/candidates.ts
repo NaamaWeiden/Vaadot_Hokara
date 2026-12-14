@@ -14,6 +14,13 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 // OData string literals escape a single quote by doubling it
 const toODataString = (value: string) => `'${value.replace(/'/g, "''")}'`
 
+// The server's Istat code -> the client's status
+const STATUS_BY_ISTAT: Record<string, CandidateStatus> = {
+  '1': 'planning',
+  '2': 'summarized',
+  '5': 'rejected',
+}
+
 // Converts a Solider row of the server to the candidate the table displays
 // TODO: Solider has no avatar, rank, age, tatash and notes yet - they stay empty until the server sends them
 const toCandidate = (row: SoldierRow): Candidate => ({
@@ -25,7 +32,7 @@ const toCandidate = (row: SoldierRow): Candidate => ({
   age: null,
   tatash: '',
   notes: [],
-  status: row.Istat as CandidateStatus,
+  status: STATUS_BY_ISTAT[row.Istat] as CandidateStatus,
 })
 
 // All the candidates of one committee (committeeYv is the committee's key) in one flat list -

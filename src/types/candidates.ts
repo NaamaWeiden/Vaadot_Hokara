@@ -4,7 +4,7 @@ export interface CandidateNote {
   author: string
 }
 
-// TODO: align with the real status values the server returns
+// The server sends the status as a code (SoldierRow.Istat) - DL/candidates maps it to these values
 export type CandidateStatus = 'summarized' | 'planning' | 'rejected'
 
 export interface Candidate {
@@ -34,7 +34,7 @@ export interface SoldierRow {
   Vorna: string
   // Last name
   Nachn: string
-  // Status - TODO: align its values with CandidateStatus once the server defines them
+  // Status code: '1' = planning, '2' = summarized, '5' = rejected (DL/candidates maps it to CandidateStatus)
   Istat: string
 }
 
