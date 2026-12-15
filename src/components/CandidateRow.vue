@@ -1,6 +1,6 @@
 <template>
   <!-- data-pernr: lets the table find this row to scroll to it (see scrollToCandidate in CandidatesTable) -->
-  <div class="candidate-row rounded-lg" :data-pernr="candidate.pernr">
+  <div class="candidate-row rounded-lg" :class="{ 'is-saving': saving }" :data-pernr="candidate.pernr">
     <!-- Quick click opens the notes, long press / press + move drags the row (useCandidateDrag) -->
     <div class="row-card pa-2" @pointerdown="onPressRow" @dragstart.prevent>
       <!-- Name: avatar + name + pernr (based on PopulationCell's name cell) -->
@@ -51,7 +51,9 @@
       </div>
 
       <div class="cell cell--menu d-flex align-center justify-center" @click.stop @pointerdown.stop>
-        <v-menu location="bottom end">
+        <!-- While the status change is being saved, a spinner replaces the menu, so the candidate cannot be moved -->
+        <v-progress-circular v-if="saving" indeterminate size="18" width="2" color="primary" />
+        <v-menu v-else location="bottom end">
           <template #activator="{ props: menuProps }">
             <v-btn
               v-bind="menuProps"
@@ -121,6 +123,8 @@ const props = defineProps<{
   candidate: Candidate
   // The group (status) the row is in - the drag needs it to know where the candidate came from
   groupId: string
+  // The candidate's status change is being saved on the server - it cannot be moved until the save ends
+  saving?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -162,6 +166,8 @@ function toggleNotes() {
 }
 
 function onPressRow(event: PointerEvent) {
+  // The row is busy until its status change is saved: it is neither opened nor dragged
+  if (props.saving) return
   startPress(event, props.candidate, props.groupId, {
     onClick: toggleNotes,
     onDrop: (toGroupId) => emit('moveCandidate', toGroupId),
@@ -185,6 +191,15 @@ function onPressRow(event: PointerEvent) {
 /* The row being dragged stays in place, faded, while the floating card follows the cursor */
 .candidate-row.is-drag-source {
   opacity: 0.4;
+}
+
+/* Status change being saved: faded, and the cursor shows that the row is busy */
+.candidate-row.is-saving {
+  opacity: 0.7;
+}
+
+.candidate-row.is-saving .row-card {
+  cursor: progress;
 }
 
 /*

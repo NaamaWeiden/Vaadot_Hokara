@@ -30,6 +30,7 @@
         :key="candidate.pernr"
         :candidate="candidate"
         :group-id="group.id"
+        :saving="candidatesStore.savingPernrs.has(candidate.pernr)"
         :class="{
           'is-drag-source': drag.candidate?.pernr === candidate.pernr,
           'is-just-added': highlightPernr === candidate.pernr,
@@ -49,6 +50,7 @@ import { useI18n } from 'vue-i18n'
 import type { CandidateGroup } from '@/types/candidates'
 import { formatAmount } from '@/utils/candidates.utils'
 import { useCandidateDrag } from '@/composables/useCandidateDrag'
+import { useCandidatesStore } from '@/stores/candidatesStore'
 import CandidateRow from './CandidateRow.vue'
 
 const props = defineProps<{
@@ -67,6 +69,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { drag } = useCandidateDrag()
+const candidatesStore = useCandidatesStore()
 
 // The dragged candidate will move to this status when the mouse is released
 const isDropTarget = computed(() => drag.targetGroupId === props.group.id)

@@ -2,12 +2,17 @@ import type { Candidate, CandidateStatus, SoldierRow } from '@/types/candidates'
 import type { TableHeader } from '@/types/table'
 import { formatDateString } from '@/utils/dateUtils'
 
-// The server's Istat code -> the client's status
-const STATUS_BY_ISTAT: Record<string, CandidateStatus> = {
-  '1': 'planning',
-  '2': 'summarized',
-  '5': 'rejected',
+// The client's status -> the server's Istat code (sent when a candidate's status changes)
+export const ISTAT_BY_STATUS: Record<CandidateStatus, string> = {
+  planning: '1',
+  summarized: '2',
+  rejected: '5',
 }
+
+// The server's Istat code -> the client's status (built from ISTAT_BY_STATUS, so both stay in sync)
+const STATUS_BY_ISTAT: Record<string, CandidateStatus> = Object.fromEntries(
+  Object.entries(ISTAT_BY_STATUS).map(([status, istat]) => [istat, status as CandidateStatus])
+)
 
 // Converts a Solider row of the server to the candidate the table displays
 // TODO: Solider has no avatar, rank, age, tatash and notes yet - they stay empty until the server sends them

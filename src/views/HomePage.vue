@@ -84,20 +84,28 @@ async function saveCommittee(form: CommitteeForm) {
   notification.success(t('notifications.committeeCreated', { name: form.name }))
 }
 
-// After a move (by drag or by the row menu) a success message offers to undo it
-function moveCandidate(pernr: string, toStatus: string) {
+// Once a move (by drag or by the row menu) is saved on the server, a success message offers to undo it.
+// On a server error the store already moved the candidate back and showed the error.
+async function moveCandidate(pernr: string, toStatus: string) {
   const candidate = candidatesStore.candidates.find((c) => c.pernr === pernr)
   const target = CANDIDATE_STATUSES.find((status) => status.id === toStatus)
+  // The committee the move is made in - the undo applies only there
+  const committeeYv = candidatesStore.committeeYv
 
-  const fromStatus = candidatesStore.moveCandidate(pernr, toStatus)
+  const fromStatus = await candidatesStore.moveCandidate(pernr, toStatus)
   if (!fromStatus || !candidate || !target) return
 
   notification.success(
     t('candidates.undo.message', { name: candidate.name, status: t(target.titleKey) }),
     {
       text: t('candidates.undo.action'),
-      // Puts the candidate back in the status it came from
-      onClick: () => candidatesStore.moveCandidate(pernr, fromStatus),
+      // Puts the candidate back in the status it came from - also saved on the server.
+      // The message is closed when another committee is selected; this check does not rely on that.
+      onClick: () => {
+        if (candidatesStore.committeeYv === committeeYv) {
+          candidatesStore.moveCandidate(pernr, fromStatus)
+        }
+      },
     }
   )
 }

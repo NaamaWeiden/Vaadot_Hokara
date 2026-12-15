@@ -38,6 +38,17 @@ export interface SoldierRow {
   Istat: string
 }
 
+// Sent to the server when a candidate's status changes (by drag, by the row menu or by undo)
+// TODO: align the field names with the real entity once it exists
+export interface CandidateStatusPayload {
+  // The candidate
+  Pernr: string
+  // The committee the candidate is in
+  Yv: string
+  // The new status code (same codes as SoldierRow.Istat)
+  Istat: string
+}
+
 // A candidate found in the "add to committee" search - not in the committee yet, so it has no status
 export type AvailableCandidate = Omit<Candidate, 'status'>
 

@@ -1,5 +1,10 @@
 import apiClient from './apiClient'
-import type { AvailableCandidate, Candidate, SoldierRow } from '@/types/candidates'
+import type {
+  AvailableCandidate,
+  Candidate,
+  CandidateStatusPayload,
+  SoldierRow,
+} from '@/types/candidates'
 import { toCandidate } from '@/utils/candidates.utils'
 
 import mockCandidates from '@/mock/candidates.json'
@@ -29,6 +34,21 @@ export const getCommitteeCandidates = async (committeeYv: string): Promise<Candi
     return (response.data as SoldierRow[]).map(toCandidate)
   } catch (error) {
     console.error(`Failed to fetch the candidates of committee ${committeeYv} from SAP.`, error)
+    throw error
+  }
+}
+
+// Saves a candidate's new status in a committee on the server
+// TODO: replace CandidateStatusSet with the real entity name once the service exists
+export const updateCandidateStatus = async (payload: CandidateStatusPayload): Promise<void> => {
+  if (USE_MOCK) {
+    return new Promise((resolve) => setTimeout(resolve, 500))
+  }
+
+  try {
+    await apiClient.post('/CandidateStatusSet', payload)
+  } catch (error) {
+    console.error(`Failed to update the status of candidate ${payload.Pernr} in SAP.`, error)
     throw error
   }
 }
