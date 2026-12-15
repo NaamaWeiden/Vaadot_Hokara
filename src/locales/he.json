@@ -2,6 +2,14 @@
   "system-name": "ועדות הוקרה",
   "close": "סגור",
   "noResults": "לא נמצאו תוצאות",
+  "selectCommitteePrompt": "נא לבחור ועדה",
+  "notifications": {
+    "genericError": "אירעה שגיאה, נסה שוב מאוחר יותר",
+    "addedToCommittee": "{name} נוסף לועדה בהצלחה",
+    "alreadyInCommittee": "{name} כבר קיים בועדה",
+    "committeeCreated": "הועדה {name} נוצרה בהצלחה",
+    "committeeUpdated": "הועדה {name} עודכנה בהצלחה"
+  },
   "unauthorized": {
       "title": "אין הרשאה",
       "message": "אין לך הרשאה לגשת למערכת זו."
@@ -14,13 +22,40 @@
   },
   "committee": {
     "edit": "עריכת ועדה",
-    "link": "קישור לוועדה"
+    "link": "קישור לוועדה",
+    "form": {
+      "createTitle": "יצירת ועדה",
+      "editTitle": "עריכת ועדה",
+      "save": "שמור",
+      "cancel": "בטל",
+      "fields": {
+        "name": "שם ועדה",
+        "type": "סוג",
+        "unit": "פיקוד/יחידה/חייל עליון",
+        "startDate": "ת.תחילה",
+        "endDate": "ת.סיום",
+        "managers": "אחראי ועדה(עריכה)",
+        "viewers": "הרשאות צפייה וכתיבת הערות בלבד",
+        "displayColumns": "שדות להצגה (עד 10 עמודות, גרור לשינוי הסדר)"
+      },
+      "placeholders": {
+        "name": "לדוגמה: כנס סיכום שנת 2024",
+        "searchPeople": "חפש אנשים ...",
+        "selectColumns": "בחר שדות..."
+      }
+    }
   },
   "candidates": {
     "addToCommittee": "הוספה לועדה",
+    "addCandidate": "הוסף לועדה",
     "loadFromExcel": "טעינה מאקסל",
     "searchPlaceholder": "חפש לפי תיאור (מ\"א, שם, ...)",
     "emptyGroup": "אין מועמדים",
+    "status": {
+      "summarized": "מסוכמים",
+      "planning": "בתכנון",
+      "rejected": "נדחו"
+    },
     "columns": {
       "name": "שם",
       "unit": "יחידה/מסגרת",
@@ -34,9 +69,13 @@
       "placeholder": "הקלד..."
     },
     "menu": {
-      "edit": "עריכה",
-      "moveToSummarized": "העברה למסוכמים",
-      "remove": "הסרה מהוועדה"
+      "summarize": "סכם",
+      "reject": "דחה",
+      "returnToPlanning": "החזר לתכנון"
+    },
+    "undo": {
+      "message": "{name} הועבר ל{status}",
+      "action": "בטל"
     }
   },
   "population": {

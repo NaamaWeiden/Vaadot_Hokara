@@ -1,22 +1,20 @@
 import { defineStore } from 'pinia'
-import { getExampleItems } from '@/DL/example'
-import type { ExampleItem } from '@/types/exampleTypes'
 
 export const useAppStore = defineStore('app', {
   state: () => ({
-    exampleItems: [] as ExampleItem[],
     isLoadingInitialData: false as boolean,
     isUnauthorized: false as boolean,
   }),
 
   actions: {
-    // TODO: replace getExampleItems with the first real call the app needs on load
+    // Add here any server calls the app needs before the first page is shown.
+    // A 403 from these calls shows the "unauthorized" popup in App.vue.
     async loadInitialData() {
       if (this.isLoadingInitialData) return
 
       this.isLoadingInitialData = true
       try {
-        this.exampleItems = await getExampleItems()
+        // e.g. await getSomething()
       } catch (err: any) {
         if (err?.response?.status === 403) {
           this.isUnauthorized = true

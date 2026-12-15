@@ -6,8 +6,7 @@ import { unwrapODataResponse } from '@/utils/apiUtils'
  * Handles base URL configuration, CSRF token management, and error handling.
  */
 
-// TODO: replace YOUR_SERVICE_SRV with the real OData service name
-const baseURL = '/sap/opu/odata/ATAL/YOUR_SERVICE_SRV/'
+const baseURL = '/sap/opu/odata/ATAL/HR_SGL_VAADOT_HOK_SRV/'
 
 const CSRF_TOKEN_TTL_MS = 25 * 60 * 1000
 const MODIFYING_METHODS = ['POST', 'PUT', 'PATCH', 'MERGE', 'DELETE']

@@ -1,6 +1,8 @@
 <template>
-  <div class="candidate-row rounded-lg">
-    <div class="row-card pa-2"  @click="toggleNotes">
+  <!-- data-pernr: lets the table find this row to scroll to it (see scrollToCandidate in CandidatesTable) -->
+  <div class="candidate-row rounded-lg" :data-pernr="candidate.pernr">
+    <!-- Quick click opens the notes, long press / press + move drags the row (useCandidateDrag) -->
+    <div class="row-card pa-2" @pointerdown="onPressRow" @dragstart.prevent>
       <!-- Name: avatar + name + pernr (based on PopulationCell's name cell) -->
       <div class="cell d-flex align-center ga-3 px-2">
         <v-avatar size="36">
@@ -48,7 +50,7 @@
         </v-chip>
       </div>
 
-      <div class="cell cell--menu d-flex align-center justify-center">
+      <div class="cell cell--menu d-flex align-center justify-center" @click.stop @pointerdown.stop>
         <v-menu location="bottom end">
           <template #activator="{ props: menuProps }">
             <v-btn
@@ -59,13 +61,13 @@
               density="comfortable"
             />
           </template>
-          <!-- UI only for now: the items have no action yet -->
           <v-list density="compact">
             <v-list-item
               v-for="item in menuItems"
               :key="item.key"
               :prepend-icon="item.icon"
               :title="t(item.label)"
+              @click="emit('moveCandidate', item.toGroupId)"
             />
           </v-list>
         </v-menu>
@@ -111,14 +113,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { Candidate } from '@/types/candidates'
+import type { Candidate, CandidateStatus } from '@/types/candidates'
 import { formatDateString } from '@/utils/dateUtils'
+import { useCandidateDrag } from '@/composables/useCandidateDrag'
 
 const props = defineProps<{
   candidate: Candidate
+  // The group (status) the row is in - the drag needs it to know where the candidate came from
+  groupId: string
+}>()
+
+const emit = defineEmits<{
+  moveCandidate: [toGroupId: string]
 }>()
 
 const { t } = useI18n()
+const { startPress } = useCandidateDrag()
 
 const notesOpen = ref(false)
 
@@ -126,14 +136,36 @@ const singleNote = computed(() =>
   props.candidate.notes.length === 1 ? props.candidate.notes[0] : undefined
 )
 
-const menuItems = [
-  { key: 'edit', icon: 'mdi-pencil-outline', label: 'candidates.menu.edit' },
-  { key: 'summarize', icon: 'mdi-check-circle-outline', label: 'candidates.menu.moveToSummarized' },
-  { key: 'remove', icon: 'mdi-account-remove-outline', label: 'candidates.menu.remove' },
+const menuItems: { key: string; icon: string; label: string; toGroupId: CandidateStatus }[] = [
+  {
+    key: 'summarize',
+    icon: 'mdi-check-circle-outline',
+    label: 'candidates.menu.summarize',
+    toGroupId: 'summarized',
+  },
+  {
+    key: 'reject',
+    icon: 'mdi-close-circle-outline',
+    label: 'candidates.menu.reject',
+    toGroupId: 'rejected',
+  },
+  {
+    key: 'returnToPlanning',
+    icon: 'mdi-undo-variant',
+    label: 'candidates.menu.returnToPlanning',
+    toGroupId: 'planning',
+  },
 ]
 
 function toggleNotes() {
   notesOpen.value = !notesOpen.value
+}
+
+function onPressRow(event: PointerEvent) {
+  startPress(event, props.candidate, props.groupId, {
+    onClick: toggleNotes,
+    onDrop: (toGroupId) => emit('moveCandidate', toGroupId),
+  })
 }
 </script>
 
@@ -150,11 +182,44 @@ function toggleNotes() {
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
 }
 
+/* The row being dragged stays in place, faded, while the floating card follows the cursor */
+.candidate-row.is-drag-source {
+  opacity: 0.4;
+}
+
+/*
+ * Just added to the committee: a primary frame that blinks twice over a light background, then fades.
+ * The duration must match HIGHLIGHT_MS in CandidatesTable, which removes the class.
+ * The frame is inset, so the sticky group headers right above the row do not hide its top edge.
+ */
+.candidate-row.is-just-added {
+  animation: just-added 1.5s ease-out;
+}
+
+@keyframes just-added {
+  0%,
+  40% {
+    background: var(--color-primary-light);
+    box-shadow: inset 0 0 0 2px var(--color-primary);
+  }
+  20% {
+    background: var(--color-primary-light);
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+  100% {
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+
 /* Same grid as the header row: --candidates-columns is defined once in CandidatesTable */
 .row-card {
   display: grid;
   grid-template-columns: var(--candidates-columns);
   align-items: stretch;
+  cursor: pointer;
+  /* Pressing and moving must drag the row, not select its text */
+  user-select: none;
 }
 
 .cell {
